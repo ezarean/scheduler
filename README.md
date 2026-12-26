@@ -119,3 +119,11 @@ Pull requests are welcome. Please keep the ground rules: no Composer or npm depe
 ## License
 
 [MIT](LICENSE)
+---
+
+## Author & Maintainer
+
+Built and maintained by **Erfan (Esmaeil Zarean)** at **[RadTech Solutions](https://radtechus.com)**.
+
+- 🌐 Website: [radtechus.com](https://radtechus.com)
+- 🐛 Bug Reports & Feature Requests: [Open an Issue](https://github.com/ezarean/scheduler/issues)
