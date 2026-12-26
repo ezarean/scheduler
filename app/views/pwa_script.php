@@ -1,0 +1,1 @@
+<script src="<?= e(asset('js/pwa.js')) ?>" data-sw="<?= e(url('sw.js')) ?>" data-scope="<?= e(rtrim((string) (parse_url((string) config('base_url'), PHP_URL_PATH) ?: ''), '/') . '/') ?>" defer></script>
