@@ -1,0 +1,115 @@
+# =====================================================================
+#  Scheduler — root .htaccess (Apache 2.4 / LiteSpeed)
+#  Works in public_html or in a subfolder such as public_html/scheduler.
+# =====================================================================
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+# ---------------------------------------------------------------------
+# URL rewriting
+# ---------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # If clean URLs 404 inside a subfolder, uncomment and set the path:
+    # RewriteBase /scheduler/
+
+    # --- Force HTTPS (uncomment once your SSL certificate is active) ---
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # --- Block private folders and dotfiles (but keep AutoSSL working) ---
+    RewriteRule ^(app|sql)(/|$) - [F,L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # --- Clean public URLs ---
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^book/([a-z0-9-]{1,80})/?$ book.php?slug=$1 [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^u/([a-z0-9-]{3,60})/?$ u.php?username=$1 [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^manage/([a-f0-9]{64})/?$ manage.php?token=$1 [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^feed/([A-Za-z0-9_-]{43})\.ics$ feed.php?token=$1 [L,QSA]
+</IfModule>
+
+# ---------------------------------------------------------------------
+# Deny sensitive file types anywhere in the tree
+# ---------------------------------------------------------------------
+<FilesMatch "(\.(sql|log|lock|ini|bak|old|orig|save|swp|tmp|dist|sample|env|md|sh|yml|yaml|git.*|htpasswd)|~)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<Files "config.php">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</Files>
+
+# ---------------------------------------------------------------------
+# Security headers
+# ---------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # X-Frame-Options / frame-ancestors are sent by PHP (bootstrap.php) so the
+    # public booking pages can be embedded with an <iframe> when allowed.
+    <FilesMatch "\.(css|js|png|jpe?g|gif|svg|webp|ico|woff2?)$">
+        Header always set X-Frame-Options "SAMEORIGIN"
+    </FilesMatch>
+    # --- Installable app (PWA) ---
+    <Files "sw.js">
+        Header always set Service-Worker-Allowed "/"
+        Header always set Cache-Control "no-cache"
+    </Files>
+    <FilesMatch "^(manifest\.php|offline\.html)$">
+        Header always set Cache-Control "no-cache"
+    </FilesMatch>
+
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+
+    # Enable only after HTTPS works everywhere on this domain:
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# ---------------------------------------------------------------------
+# Caching for static assets
+# ---------------------------------------------------------------------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css               "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/svg+xml          "access plus 30 days"
+    ExpiresByType image/png              "access plus 30 days"
+    # The browser must always check for a new service worker.
+    <Files "sw.js">
+        ExpiresActive Off
+    </Files>
+</IfModule>
+
+# NOTE: PHP settings are intentionally NOT set here (php_flag/php_value
+# cause "500 Internal Server Error" on PHP-FPM / LSAPI hosts). Use
+# cPanel > MultiPHP INI Editor or a .user.ini file instead.

@@ -1,0 +1,36 @@
+# Local configuration and secrets
+/app/config.php
+/app/config.php.tmp
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data
+/app/storage/**
+!/app/storage/**/
+!/app/storage/**/.gitkeep
+*.lock
+*.log
+
+# User uploads (folder structure and protection stay)
+/uploads/**
+!/uploads/**/
+!/uploads/.htaccess
+!/uploads/**/index.html
+!/uploads/**/.gitkeep
+
+# Database dumps and archives (the schema and migrations in /sql are tracked)
+*.sql
+!/sql/*.sql
+*.sql.gz
+*.zip
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
